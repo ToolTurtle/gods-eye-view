@@ -3,8 +3,9 @@
  * that copies it. A pick reads the depth buffer back from the GPU, so the
  * line picks at most once per interval; the key picks when it is pressed.
  */
-import { canvasOf, findCamera } from './render/rendererOf.js';
+import { canvasOf, findCamera, findQuery } from './render/rendererOf.js';
 import { inputFor, pickGroundPosition } from './input/dispatcher.js';
+import { isPickedWorldPosition } from './data/scenePick.js';
 import { sensorPickMasked, sensorPickPosition } from './input/sensorPick.js';
 import { toLonLatH } from './geo/ellipsoid.js';
 
@@ -56,6 +57,10 @@ export function cursorReadout(point) {
  * @param {(fn: () => void) => () => void} [options.subscribeSettle] The
  *   camera coming to rest.
  * @param {(event: object) => ?{lat: number, lon: number}} options.pick
+ * @param {(event: object) => ?{lat: number, lon: number}} [options.pickMoving]
+ *   The pick while the camera moves; `pick` again once it settles. A depth
+ *   pick stalls the frame on the GPU, so this one may skip the depth buffer.
+ *   Defaults to `pick`.
  * @param {(point: ?{lat: number, lon: number}) => void} options.onPoint
  * @param {() => boolean} [options.isActive] False while nothing shows the
  *   point: the line makes no pick.
@@ -70,6 +75,7 @@ export function createCursorTracker({
   subscribeMoveStart = () => () => {},
   subscribeSettle = () => () => {},
   pick,
+  pickMoving = pick,
   onPoint,
   isActive = () => true,
   intervalMs = CURSOR_PICK_INTERVAL_MS,
@@ -88,9 +94,9 @@ export function createCursorTracker({
     shown = Boolean(point);
     onPoint(point);
   };
-  const pickLatest = () => {
+  const pickLatest = (picker = pick) => {
     try {
-      return pick(latest) ?? null;
+      return picker(latest) ?? null;
     } catch {
       return null;
     }
@@ -100,7 +106,7 @@ export function createCursorTracker({
     if (!latest) return;
     if (!isActive()) return emit(null);
     last = now();
-    emit(pickLatest());
+    emit(pickLatest(moving ? pickMoving : pick));
     if (moving) timer = setTimer(run, intervalMs);
   };
   const request = () => {
@@ -183,6 +189,23 @@ export function trackHudCursor(viewer, { onPoint, isActive }) {
         sensorPickPosition(viewer, endPosition, canvas),
       );
       const place = at ? toLonLatH(at) : null;
+      return place ? { lat: place.lat, lon: place.lon } : null;
+    },
+    // While the camera moves: the ellipsoid under the pointer, which is pure
+    // math. A depth pick waits for the GPU each time, and ten a second cost
+    // up to half the main thread on slow compositors. The settled pick above
+    // corrects for terrain once the camera stops.
+    pickMoving: ({ endPosition }) => {
+      const canvas = canvasOf(viewer);
+      if (sensorPickMasked(viewer, endPosition, canvas)) return null;
+      const { x, y } = sensorPickPosition(viewer, endPosition, canvas);
+      let at = null;
+      try {
+        at = findQuery(viewer)?.pickEllipsoid?.(x, y) ?? null;
+      } catch {
+        at = null;
+      }
+      const place = isPickedWorldPosition(at) ? toLonLatH(at) : null;
       return place ? { lat: place.lat, lon: place.lon } : null;
     },
     onPoint,

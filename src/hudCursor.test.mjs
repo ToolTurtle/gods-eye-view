@@ -334,3 +334,49 @@ test("the cursor reads no ground on a sensor style's black mask, as a click ther
   move(800, 450);
   assert.equal(cursor.copyText(), '30.26000, -97.75000');
 });
+
+test('while the camera moves the line uses the cheap pick, and the settled read uses the depth pick', () => {
+  const handlers = {};
+  const calls = [];
+  const points = [];
+  let clock = 0;
+  const timers = new Map();
+  let nextTimer = 1;
+  const tracker = createCursorTracker({
+    subscribeMove: (fn) => ((handlers.move = fn), () => {}),
+    subscribeMoveStart: (fn) => ((handlers.moveStart = fn), () => {}),
+    subscribeSettle: (fn) => ((handlers.settle = fn), () => {}),
+    pick: () => (calls.push('depth'), { lat: 1, lon: 1 }),
+    pickMoving: () => (calls.push('cheap'), { lat: 2, lon: 2 }),
+    onPoint: (point) => points.push(point),
+    intervalMs: 100,
+    now: () => clock,
+    setTimer: (fn, ms) => {
+      const id = nextTimer++;
+      timers.set(id, { fn, at: clock + ms });
+      return id;
+    },
+    clearTimer: (id) => timers.delete(id),
+  });
+  const advance = (ms) => {
+    clock += ms;
+    for (const [id, timer] of [...timers]) {
+      if (timer.at > clock) continue;
+      timers.delete(id);
+      timer.fn();
+    }
+  };
+  handlers.move({ endPosition: { x: 1, y: 1 } });
+  assert.deepEqual(calls, ['depth'], 'a still camera reads the depth');
+  handlers.moveStart();
+  advance(100);
+  advance(100);
+  advance(100);
+  assert.deepEqual(calls.slice(1), ['cheap', 'cheap', 'cheap']);
+  assert.deepEqual(points.at(-1), { lat: 2, lon: 2 });
+  handlers.settle();
+  advance(100);
+  assert.equal(calls.at(-1), 'depth', 'the settled read is exact again');
+  assert.deepEqual(points.at(-1), { lat: 1, lon: 1 });
+  tracker.destroy();
+});
