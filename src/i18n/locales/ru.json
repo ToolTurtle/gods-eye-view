@@ -1755,6 +1755,7 @@
   "DISPLAY": "ЭКРАН",
   "Display quality|High": "Высокое",
   "Display quality|Low": "Низкое",
+  "Display quality|Smooth": "Плавное",
   "Display quality|Ultra": "Ультра",
   "Disputed: {name}": "Спорная территория: {name}",
   "distance is ground distance, not overhead": "расстояние — по поверхности земли до подспутниковой точки, а не до самого аппарата",

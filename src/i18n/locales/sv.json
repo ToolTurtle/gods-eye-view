@@ -1577,6 +1577,7 @@
   "DISPLAY": "VISNING",
   "Display quality|High": "Hög",
   "Display quality|Low": "Låg",
+  "Display quality|Smooth": "Smidig",
   "Display quality|Ultra": "Ultra",
   "Disputed: {name}": "Omtvistat: {name}",
   "distance is ground distance, not overhead": "avståndet mäts längs marken, höjden räknas inte",

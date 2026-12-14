@@ -1488,6 +1488,7 @@
   "DISPLAY": "ディスプレイ",
   "Display quality|High": "高",
   "Display quality|Low": "低",
+  "Display quality|Smooth": "滑らか",
   "Display quality|Ultra": "最高",
   "Disputed: {name}": "係争地：{name}",
   "distance is ground distance, not overhead": "距離は地表上の距離で、衛星までの直線距離ではありません",

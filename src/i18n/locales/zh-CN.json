@@ -1488,6 +1488,7 @@
   "DISPLAY": "显示",
   "Display quality|High": "高",
   "Display quality|Low": "低",
+  "Display quality|Smooth": "流畅",
   "Display quality|Ultra": "极高",
   "Disputed: {name}": "争议地区：{name}",
   "distance is ground distance, not overhead": "距离为地面距离，而非空中直线距离",

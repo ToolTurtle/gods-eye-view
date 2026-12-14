@@ -1666,6 +1666,7 @@
   "DISPLAY": "AFFICHAGE",
   "Display quality|High": "Élevée",
   "Display quality|Low": "Basse",
+  "Display quality|Smooth": "Fluide",
   "Display quality|Ultra": "Ultra",
   "Disputed: {name}": "Zone contestée : {name}",
   "distance is ground distance, not overhead": "la distance est mesurée au sol jusqu'au point subsatellite, pas jusqu'au satellite",

@@ -207,6 +207,26 @@ test('manual presets and Auto survive reload, with Auto resolved anew on that bo
   frame.destroy();
 });
 
+test('Smooth draws Low at two thirds of the CSS pixels on any density, and survives reload', () => {
+  for (const devicePixelRatio of [1, 2, 3]) {
+    const storage = memoryStorage();
+    const { store, applied } = fixture(
+      { ...desktop, devicePixelRatio },
+      storage,
+    );
+    store.act('setQualityPreset', 'smooth');
+    assert.deepEqual(applied.at(-1), { ...patches.low, pixelRatio: 0.67 });
+    assert.deepEqual(store.quality, {
+      preset: 'smooth',
+      resolved: 'smooth',
+      available: true,
+    });
+    const reload = fixture({ ...desktop, devicePixelRatio }, storage);
+    assert.equal(reload.store.quality.preset, 'smooth');
+    assert.deepEqual(reload.applied, [{ ...patches.low, pixelRatio: 0.67 }]);
+  }
+});
+
 test('a partial renderer gets only its supported keys and sample counts, even if the probe fails', () => {
   const store = useDisplayStore(createPinia());
   const applied = [];

@@ -1755,6 +1755,7 @@
   "DISPLAY": "ДИСПЛЕЙ",
   "Display quality|High": "Висока",
   "Display quality|Low": "Низька",
+  "Display quality|Smooth": "Плавна",
   "Display quality|Ultra": "Ультра",
   "Disputed: {name}": "Спірна територія: {name}",
   "distance is ground distance, not overhead": "відстань — поверхнею землі до підсупутникової точки, а не до самого апарата",
