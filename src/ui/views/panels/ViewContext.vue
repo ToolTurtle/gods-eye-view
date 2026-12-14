@@ -97,10 +97,12 @@ const pointWeather = computed(() => showsPointWeather(store.scopeTier, props.inl
 const place = shallowRef(null);
 let placeRequest = null;
 const placeKey = (center) => `${center.lat.toFixed(2)},${center.lon.toFixed(2)}`;
+// The globe view names no place, so the ~700 KB pack is not fetched for it:
+// the first lookup waits until the view comes down to a place.
 watch(
-  view,
-  async (current) => {
-    if (!current) return;
+  [view, globeView],
+  async ([current, wholeGlobe]) => {
+    if (!current || wholeGlobe) return;
     const key = placeKey(current.center);
     if (key === placeRequest?.key) return;
     const request = { key };
