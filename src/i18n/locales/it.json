@@ -1666,6 +1666,7 @@
   "DISPLAY": "DISPLAY",
   "Display quality|High": "Alta",
   "Display quality|Low": "Bassa",
+  "Display quality|Smooth": "Fluida",
   "Display quality|Ultra": "Ultra",
   "Disputed: {name}": "Area contesa: {name}",
   "distance is ground distance, not overhead": "la distanza è misurata al suolo fino al punto subsatellitare, non fino al satellite",

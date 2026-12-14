@@ -169,7 +169,9 @@ export function createStyle({ state: layerState, parts }) {
    * @param {string|null|undefined} tier
    */
   function setQualityTier(tier) {
-    const next = typeof tier === 'string' && tier ? tier : null;
+    // The Smooth preset is Low's settings drawn at fewer pixels: Low's budgets.
+    const named = typeof tier === 'string' && tier ? tier : null;
+    const next = named === 'smooth' ? 'low' : named;
     if (next === layerState._qualityTier) return;
     layerState._qualityTier = next;
     parts.animation?.syncRenderDemand?.();

@@ -1666,6 +1666,7 @@
   "DISPLAY": "VISUALIZACIÓN",
   "Display quality|High": "Alta",
   "Display quality|Low": "Baja",
+  "Display quality|Smooth": "Fluida",
   "Display quality|Ultra": "Ultra",
   "Disputed: {name}": "En disputa: {name}",
   "distance is ground distance, not overhead": "la distancia es sobre el terreno hasta el punto subsatélite, no hasta el satélite",

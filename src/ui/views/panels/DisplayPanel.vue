@@ -69,6 +69,7 @@ const skyRows = computed(() => [
 ]);
 const qualityOptions = computed(() => [
   { value: 'auto', label: t('Auto') },
+  { value: 'smooth', label: t('Smooth', { context: 'Display quality' }) },
   { value: 'low', label: t('Low', { context: 'Display quality' }) },
   { value: 'balanced', label: t('Balanced') },
   { value: 'high', label: t('High', { context: 'Display quality' }) },

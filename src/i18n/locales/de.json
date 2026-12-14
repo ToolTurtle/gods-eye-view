@@ -1577,6 +1577,7 @@
   "DISPLAY": "ANZEIGE",
   "Display quality|High": "Hoch",
   "Display quality|Low": "Niedrig",
+  "Display quality|Smooth": "Flüssig",
   "Display quality|Ultra": "Ultra",
   "Disputed: {name}": "Umstritten: {name}",
   "distance is ground distance, not overhead": "Entfernung am Boden, ohne Berücksichtigung der Höhe",

@@ -1,6 +1,19 @@
 /** Graphics quality in the Display panel. Auto resolves once per renderer boot. */
 const STORAGE_KEY = 'godsEyeView.qualityPreset';
 const PRESETS = {
+  // Frame rate first: Low's settings drawn at two thirds of the page's CSS
+  // pixels. For slow compositors (embedded webviews, remote desktops) where
+  // even Low stays under 30 fps; the picture is softer.
+  smooth: {
+    dprCap: 0.67,
+    msaa: 0,
+    tiles3dDetail: 0.35,
+    terrainDetail: 0.4,
+    imageryDetail: 0.5,
+    particles: 0.35,
+    postFx: 'low',
+    milkyWay: 'low',
+  },
   low: {
     dprCap: 1,
     msaa: 0,

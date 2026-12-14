@@ -1933,6 +1933,7 @@
   "DISPLAY": "العرض",
   "Display quality|High": "عالية",
   "Display quality|Low": "منخفضة",
+  "Display quality|Smooth": "سلسة",
   "Display quality|Ultra": "فائقة",
   "Disputed: {name}": "منطقة متنازع عليها: {name}",
   "distance is ground distance, not overhead": "المسافة أرضية حتى النقطة تحت القمر الصناعي، لا حتى القمر نفسه",

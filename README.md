@@ -174,6 +174,13 @@ npm run dev
 Open **`http://localhost:4173`**. Choose **Space Missions**, **Environmental**,
 or **Explore Manually** from the first-run panel.
 
+`npm run dev` serves each of the app's ~2,000 source modules as its own
+request, so every page load takes several seconds. To just use the app, run
+`npm start` instead: it builds once and serves the bundled app (with the same
+local API), which loads in about a second and a half. The in-app Provider
+Settings panel is dev-only, so add keys with `npm run dev` or in `.env`
+first, then restart `npm start` to pick them up.
+
 <details>
 <summary>Startup performance</summary>
 

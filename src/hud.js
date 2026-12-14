@@ -68,6 +68,60 @@ import { CURSOR_LINE_BLANK, cursorReadout } from './hudCursor.js';
 const hudTime = worldTimeFor('hud');
 const skyTime = worldTimeFor('sky');
 
+/** Longest wait for the first globe tiles before the HUD's lazy data loads anyway. */
+const HUD_GLOBE_SETTLE_TIMEOUT_MS = 8000;
+/** Longest wait for an idle moment after that. */
+const HUD_IDLE_LOAD_TIMEOUT_MS = 2000;
+/** @type {Promise<void>|null} Settles once, when the first globe tiles are in. */
+let hudGlobeSettled = null;
+
+/**
+ * Settles when the globe's first tile queue drains (or after a timeout), once
+ * per page: later calls share the same promise.
+ * @param {any} globe - Cesium globe, or nothing.
+ * @returns {Promise<void>}
+ */
+function firstGlobeSettle(globe) {
+  if (hudGlobeSettled) return hudGlobeSettled;
+  hudGlobeSettled = new Promise((resolve) => {
+    const progress = globe?.tileLoadProgressEvent;
+    if (!progress || globe.tilesLoaded) {
+      resolve();
+      return;
+    }
+    let remove = null;
+    const done = () => {
+      clearTimeout(timer);
+      remove?.();
+      resolve();
+    };
+    const timer = setTimeout(done, HUD_GLOBE_SETTLE_TIMEOUT_MS);
+    remove = progress.addEventListener((queued) => {
+      if (queued === 0) done();
+    });
+  });
+  return hudGlobeSettled;
+}
+
+/**
+ * Run `task` once the globe's first imagery is in and the page goes idle, so
+ * the HUD's large lazy chunks (the ~1.8 MB gzipped EGM96 grid and the ~700 KB
+ * city pack) do not compete with the first globe tiles for bandwidth. Without
+ * `requestIdleCallback` (Safari, Node tests) it runs at once, as before.
+ * @param {() => void} task
+ * @param {any} [globe] - Cesium globe whose first tile load to wait for.
+ */
+function afterHudIdle(task, globe) {
+  const ric = globalThis.requestIdleCallback;
+  if (typeof ric !== 'function') {
+    task();
+    return;
+  }
+  firstGlobeSettle(globe).then(() =>
+    ric(() => task(), { timeout: HUD_IDLE_LOAD_TIMEOUT_MS }),
+  );
+}
+
 /** Color palettes keyed by shader mode; applied as CSS custom properties. */
 const HUD_COLORS = {
   surveillance: {
@@ -531,13 +585,16 @@ export class IntelHUD {
     if (!this._geoidReady) {
       if (!this._geoidRequested) {
         this._geoidRequested = true;
-        ensureGeoidReady()
-          .then(() => {
-            this._geoidReady = true;
-          })
-          .catch(() => {
-            /* readout falls back to the uncorrected height */
-          });
+        afterHudIdle(() => {
+          if (this._destroyed) return;
+          ensureGeoidReady()
+            .then(() => {
+              this._geoidReady = true;
+            })
+            .catch(() => {
+              /* readout falls back to the uncorrected height */
+            });
+        }, this.viewer?.scene?.globe);
       }
       return null;
     }
@@ -717,34 +774,37 @@ export class IntelHUD {
       this._whereCellKey = cellKey;
       const seq = ++this._whereSeq;
       if (typeof this._cityLookup === 'function') {
-        Promise.resolve()
-          .then(() =>
-            this._cityLookup(lat, lon, {
-              radiusKm: HUD_WHERE_MAX_CITY_KM,
-              nearKm: 25,
-            }),
-          )
-          .then((city) => {
-            if (this._destroyed || seq !== this._whereSeq) return;
-            this._whereCity = city ?? null;
-            if (!this._visible || !this._displayed) return;
-            const liveAlt = this._latestMetrics?.altM ?? altM;
-            const formatted = formatHudWhereLine({
-              city: this._whereCity?.name ?? null,
-              countryCode: this._whereCity?.country ?? null,
-              distanceKm: this._whereCity?.distanceKm ?? null,
-              lat,
-              lon,
-              altitudeM: liveAlt,
+        afterHudIdle(() => {
+          if (this._destroyed || seq !== this._whereSeq) return;
+          Promise.resolve()
+            .then(() =>
+              this._cityLookup(lat, lon, {
+                radiusKm: HUD_WHERE_MAX_CITY_KM,
+                nearKm: 25,
+              }),
+            )
+            .then((city) => {
+              if (this._destroyed || seq !== this._whereSeq) return;
+              this._whereCity = city ?? null;
+              if (!this._visible || !this._displayed) return;
+              const liveAlt = this._latestMetrics?.altM ?? altM;
+              const formatted = formatHudWhereLine({
+                city: this._whereCity?.name ?? null,
+                countryCode: this._whereCity?.country ?? null,
+                distanceKm: this._whereCity?.distanceKm ?? null,
+                lat,
+                lon,
+                altitudeM: liveAlt,
+              });
+              this._present({
+                wherePrimary: formatted.primary,
+                whereSecondary: formatted.secondary,
+              });
+            })
+            .catch(() => {
+              /* keep synchronous regional fallback */
             });
-            this._present({
-              wherePrimary: formatted.primary,
-              whereSecondary: formatted.secondary,
-            });
-          })
-          .catch(() => {
-            /* keep synchronous regional fallback */
-          });
+        }, this.viewer?.scene?.globe);
       }
     }
 
